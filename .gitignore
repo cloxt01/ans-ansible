@@ -1,0 +1,4 @@
+*.key
+host_vars/*.yml
+playbooks/files/openvpn/client.conf
+inventory
