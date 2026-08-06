@@ -1,0 +1,44 @@
+- hosts: local
+  become: true
+  tasks:
+    - name: Update cache
+      ansible.builtin.apt:
+        update_cache: yes
+    - name: Install OS lib
+      ansible.builtin.apt:
+        name:
+          - adduser
+          - libfontconfig1
+          - musl
+        state: present
+    - name: Pastikan workir ada
+      ansible.builtin.file:
+        path: "{{ grfna_workdir }}"
+        state: directory
+        mode: '0755'
+    - name: Download paket
+      ansible.builtin.get_url:
+        url: "{{ grfna_pkg_url }}"
+        dest: "{{ grfna_workdir }}/grafana.deb"
+        mode: '0644'
+    - name: Install package
+      ansible.builtin.apt:
+        deb: "{{ grfna_workdir }}/grafana.deb"
+        state: present
+    - name: Pastikan user ada
+      ansible.builtin.user:
+        name: grafana
+        shell: /sbin/nologin
+        create_home: false
+        system: true
+        state: present
+    - name: Pastikan group ada
+      ansible.builtin.group:
+        name: grafana
+        system: true
+        state: present
+    - name: Start service
+      ansible.builtin.systemd:
+        name: grafana-server
+        state: started
+        enabled: true

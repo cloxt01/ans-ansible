@@ -72,3 +72,17 @@ Playbook : `playbooks/snmp_exporter.yml`
 ```bash
 ansible-playbook -i inventory playbooks/snmp_exporter.yml
 ```
+### 4. grafana
+
+adalah playbook untuk menginstal dan mengkonfigurasi grafana service pada host target.
+Playbook : `playbooks/grafana.yml`
+
+**Penggunaan:**
+
+1. Pastikan host target sudah terdaftar di file `inventory`.
+2. Sesuaikan hosts target pada file playbook.
+3. Jalankan playbook dengan perintah berikut:
+
+```bash
+ansible-playbook -i inventory playbooks/grafana.yml
+```
