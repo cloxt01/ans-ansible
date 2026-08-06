@@ -1,0 +1,60 @@
+---
+- hosts: local # Sesuaikan
+  become: true
+  tasks:
+    - name: Update cache
+      ansible.builtin.apt:
+        update_cache: yes
+    - name: Pastikan workir ada
+      ansible.builtin.file:
+        path: "{{ se_workdir }}"
+        state: directory
+        mode: '0755'
+    - name: Download paket
+      ansible.builtin.get_url:
+        url: "{{ se_pkg_url }}"
+        dest: "{{ se_workdir }}/snmp_exporter.tar.gz"
+        mode: '0644'
+    - name: Ekstrak package
+      ansible.builtin.unarchive:
+        src: "{{ se_workdir }}/snmp_exporter.tar.gz"
+        dest: "{{ se_workdir }}"
+        remote_src: true
+        extra_opts:
+          - "--strip-components=1"
+    - name: Pastikan user ada
+      ansible.builtin.user:
+        name: snmp_exporter
+        shell: /sbin/nologin
+        create_home: false
+        system: true
+        state: present
+    - name: Salin binary file
+      ansible.builtin.copy:
+        src: "{{ se_workdir }}/snmp_exporter"
+        dest: "/usr/local/bin/snmp_exporter"
+        mode: '0755'
+        remote_src: true
+    - name: Ensure configuration folder
+      ansible.builtin.file:
+        state: directory
+        path: /etc/snmp_exporter
+        mode: '0755'
+    - name: Salin configuration file
+      ansible.builtin.copy:
+        src: "{{ se_workdir }}/snmp.yml"
+        dest: "/etc/snmp_exporter/snmp.yml"
+        mode: '0755'
+        remote_src: true
+    - name: Salin service file
+      ansible.builtin.copy:
+        src: "{{ se_service_path }}"
+        dest: /etc/systemd/system/snmp_exporter.service
+        owner: root
+        group: root
+        mode: '0644'
+    - name: Mulai service
+      ansible.builtin.systemd:
+        name: snmp_exporter
+        state: started
+        enabled: true

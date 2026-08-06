@@ -2,7 +2,7 @@
 
 Adalah repository untuk menyimpan playbook ansible yang digunakan untuk kebutuhan internal dalam mengelola infrastruktur dan aplikasi.
 
-### Struktur Direktori
+## Struktur Direktori
 
 ```
 .
@@ -32,10 +32,43 @@ Playbook : `playbooks/openvpn-client.yml`
 
 **Penggunaan:**
 
-1. Pastikan host target sudah terdaftar di file inventaris.
-2. Export konfigurasi OpenVPN client & Simpan ke `playbooks/files/openvpn/client.conf`.
+1. Pastikan host target sudah terdaftar di file `inventory`.
+2. Sesuaikan hosts target pada file playbook.
+3. Export konfigurasi OpenVPN client & Simpan ke `playbooks/files/openvpn/client.conf`.
+4. Jalankan playbook dengan perintah berikut:
+
+```bash
+ansible-playbook -i inventory playbooks/openvpn-client.yml
+```
+
+### 2. node_exporter
+
+adalah playbook untuk menginstal dan mengkonfigurasi node_exporter service pada host target. Digunakan untuk mengumpulkan data metrik server.
+
+Playbook : `playbooks/node_exporter.yml`
+
+**Penggunaan:**
+
+1. Pastikan host target sudah terdaftar di file `inventory`.
+2. Sesuaikan hosts target pada file playbook.
 3. Jalankan playbook dengan perintah berikut:
 
 ```bash
-ansible-playbook -i inventory openvpn-client.yml
+ansible-playbook -i inventory playbooks/node_exporter.yml
+```
+
+### 3. snmp_exporter
+
+adalah playbook untuk menginstal dan mengkonfigurasi snmp_exporter service pada host target. Ini juga berfungsi untuk mengumpulkan data metrik dari perangkat snmp seperti mikrotik dan sebagainya.
+
+Playbook : `playbooks/snmp_exporter.yml`
+
+**Penggunaan:**
+
+1. Pastikan host target sudah terdaftar di file `inventory`.
+2. Sesuaikan hosts target pada file playbook.
+3. Jalankan playbook dengan perintah berikut:
+
+```bash
+ansible-playbook -i inventory playbooks/snmp_exporter.yml
 ```
