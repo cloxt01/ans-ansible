@@ -1,0 +1,6 @@
+openvpn_username: xxx
+openvpn_password: xxx
+
+ne_workdir: /root/node_exporter
+ne_pkg_url: https://github.com/prometheus/node_exporter/releases/download/v1.12.1/node_exporter-1.12.1.linux-amd64.tar.gz
+ne_service_path: node_exporter/node_exporter.service
