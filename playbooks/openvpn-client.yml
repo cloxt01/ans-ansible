@@ -3,14 +3,33 @@
   become: true
 
   tasks:
-    - name: Update apt cache
-      ansible.builtin.apt:
-        update_cache: yes
-    - name: Install package
-      ansible.builtin.apt:
-        name:
-          - openvpn
-        state: present
+    - name: Setup (RedHat)
+      block:
+        - name: Update apt cache
+          ansible.builtin.dnf:
+            update_cache: yes
+        - name: Install repo configuration
+          ansible.builtin.dnf:
+            name: https://dl.fedoraproject.org/pub/epel/epel-release-latest-10.noarch.rpm
+            state: present
+            disable_gpg_check: true
+        - name: Install package
+          ansible.builtin.dnf:
+            name:
+              - openvpn
+            state: present
+      when: ansible_os_family == "RedHat"
+    - name: Setup (Debian)
+      block:
+        - name: Update apt cache
+          ansible.builtin.apt:
+            update_cache: yes
+        - name: Install package
+          ansible.builtin.apt:
+            name:
+              - openvpn
+            state: present
+      when: ansible_os_family == "Debian"
     - name: Make directory client
       ansible.builtin.file:
         path: "{{ item }}"
@@ -20,28 +39,45 @@
         mode: 0755
       loop:
         - /etc/openvpn/client
-    - name: Copy config
-      ansible.builtin.copy:
-        src: openvpn/client.conf
-        dest: /etc/openvpn/client/client.conf
-        owner: root
-        group: root
-        mode: 644
-    - name: Generate auth file
-      ansible.builtin.copy:
-        dest: /etc/openvpn/client/auth.txt
-        owner: root
-        group: root
-        mode: "0600"
-        content: |
-          {{ openvpn_username }}
-          {{ openvpn_password }}
-    - name: Set auth-user-pass
-      ansible.builtin.lineinfile:
-        path: /etc/openvpn/client/client.conf
-        regexp: '^auth-user-pass.*'
-        line: 'auth-user-pass /etc/openvpn/client/auth.txt'
-        insertafter: EOF
+    - name: Generate client configuration
+      block:
+        - name: Copy client configuration file
+          ansible.builtin.copy:
+            src: openvpn/client.conf
+            dest: /etc/openvpn/client/client.conf
+            owner: root
+            group: root
+            mode: 644
+        - name: Generate auth file
+          ansible.builtin.copy:
+            dest: /etc/openvpn/client/auth.txt
+            owner: root
+            group: root
+            mode: "0600"
+            content: |
+              {{ openvpn_username }}
+              {{ openvpn_password }}
+        - name: Set auth-user-pass
+          ansible.builtin.lineinfile:
+            path: /etc/openvpn/client/client.conf
+            regexp: '^auth-user-pass.*'
+            line: 'auth-user-pass /etc/openvpn/client/auth.txt'
+            insertafter: EOF
+    - name: Modified client configuration for compatibility (RedHat)
+      block:
+        - name: Change param nogroup to nobody
+          ansible.builtin.lineinfile:
+            path: /etc/openvpn/client/client.conf
+            regexp: '^group.*'
+            line: 'group nobody'
+            insertafter: EOF
+        - name: Make data cipher
+          ansible.builtin.lineinfile:
+            path: /etc/openvpn/client/client.conf
+            backrefs: yes
+            regexp: '^(cipher\s+(.*))'
+            line: "\\1\ndata-ciphers \\2"
+      when: ansible_os_family == "RedHat"
     - name: Start service
       ansible.builtin.systemd:
         name: openvpn-client@client

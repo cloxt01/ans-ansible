@@ -18,3 +18,4 @@
 
 ### Added
 - New playbook (grafana)
+- Support RedHat at Environtment
